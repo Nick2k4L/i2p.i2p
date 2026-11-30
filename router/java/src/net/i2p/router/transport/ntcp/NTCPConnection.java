@@ -761,7 +761,17 @@ public class NTCPConnection implements Closeable {
             size += block.getTotalLength();
         }
         byte[] tmp = size <= BUFFER_SIZE ? buf.unencrypted : new byte[size];
-        sendNTCP2(tmp, blocks);
+        try {
+            sendNTCP2(tmp, blocks);
+        } catch (RuntimeException re) {
+            for(OutNetMessage m : _currentOutbound)
+                _transport.afterSend(m, false, false, m.getLifetime());
+
+            _currentOutbound.clear();
+
+            _log.error("unable to serialize, dropped " + blocks.size() + " blocks, continuing", re);
+            _transport.getWriter().wantsWrite(this, "bad frame dropped");
+        }
     }
 
     /**
