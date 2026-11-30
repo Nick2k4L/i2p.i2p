@@ -73,6 +73,9 @@ public class DeliveryStatusMessage extends FastI2NPMessageImpl {
         _id = DataHelper.fromLong(data, curIndex, 4);
         curIndex += 4;
         _arrival = DataHelper.fromLong(data, curIndex, DataHelper.DATE_LENGTH);
+        if (_arrival <= 0) {
+            throw new I2NPMessageException("Invalid delivery status arrival time");
+        }
     }
     
     /** calculate the message body's length (not including the header and footer */
