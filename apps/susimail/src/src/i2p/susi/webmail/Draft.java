@@ -4,8 +4,10 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.i2p.I2PAppContext;
 import net.i2p.data.Base64;
 import net.i2p.data.DataHelper;
+import net.i2p.util.Log;
 
 import i2p.susi.util.Buffer;
 import i2p.susi.webmail.encoding.Encoding;
@@ -29,10 +31,14 @@ class Draft extends Mail {
 	private long size;
 	private static final String HDR_ATTACH = "X-I2P-Attachment: ";
 	public static final String HDR_BCC = "Bcc: ";
+	private final File _attachmentDir;
+	private final Log _log;
 	
-	public Draft(String uidl) {
+	public Draft(String uidl, File attachmentDir) {
 		super(uidl);
 		attachments = new ArrayList<Attachment>(4);
+		_attachmentDir = attachmentDir;
+		_log = I2PAppContext.getGlobalContext().logManager().getLog(Draft.class);
 	}
 
 	/**
@@ -77,9 +83,27 @@ class Draft extends Mail {
 				if (b == null)
 					continue;
 				String path = DataHelper.getUTF8(b);
-				Attachment a = new Attachment(name, type, enc, new File(path));
-				size += a.getSize();
-				attachments.add(a);
+				
+
+				try {
+					File file = new File(path).getCanonicalFile();
+					File parentDir = _attachmentDir.getCanonicalFile();
+					
+					// TODO: Need to change this
+					if (file.getParent().equals(parentDir.toString())) {
+						Attachment a = new Attachment(name, type, enc, file);
+						size += a.getSize();
+						attachments.add(a);
+					} else {
+						// log that it is not a failure, but not valid....
+					}
+
+					
+				}catch(Exception e) {
+					// log failure here as well
+					// we will keep this blank for now....
+
+				}
 			}
 		}
 	}

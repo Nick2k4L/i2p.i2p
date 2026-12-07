@@ -1401,7 +1401,7 @@ public class WebMail extends HttpServlet
 									try {
 										mp.decode(0, out);
 										ok = true;
-										attachments.add(new Attachment(mp.name, mp.type, mp.encoding, f));
+										attachments.add(new Attachment(mp.name, MailPart.sanitizeContentType(mp.type), mp.encoding, f));
 									} catch (IOException e) {
 										sessionObject.error += _t("Error reading uploaded file: {0}", e.getMessage()) + '\n';
 									} finally {
@@ -3103,7 +3103,8 @@ public class WebMail extends HttpServlet
 			boolean multipart = attachments != null && !attachments.isEmpty();
 			if (multipart) {
 				// use Draft just to write out attachment headers
-				Draft draft = new Draft("");
+				// TODO: Not pass in NULL
+				Draft draft = new Draft("", null);
 				for(Attachment a : attachments) {
 					draft.addAttachment(a);
 				}
